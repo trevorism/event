@@ -63,7 +63,7 @@ dependencies {
 
     implementation 'com.google.cloud:google-cloud-pubsub:1.154.0'
     implementation 'com.google.auth:google-auth-library-oauth2-http:1.51.0'
-    implementation 'com.trevorism:micronaut-utility-beans:2.1.0'
+    implementation 'com.trevorism:micronaut-utility-beans:2.2.0'
     implementation 'com.trevorism:datastore-client:4.1.0'
     implementation 'com.google.code.gson:gson:2.14.0'
 
