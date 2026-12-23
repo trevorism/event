@@ -45,6 +45,10 @@ repositories {
 }
 
 dependencies {
+    constraints {
+        implementation 'commons-codec:commons-codec:1.23.0'
+    }
+
     annotationProcessor("io.micronaut.validation:micronaut-validation-processor")
 
     implementation("io.micronaut.groovy:micronaut-runtime-groovy")
@@ -63,7 +67,7 @@ dependencies {
 
     implementation 'com.google.cloud:google-cloud-pubsub:1.164.0'
     implementation 'com.google.auth:google-auth-library-oauth2-http:1.61.0'
-    implementation 'com.trevorism:micronaut-utility-beans:3.0.0'
+    implementation 'com.trevorism:micronaut-utility-beans:3.0.1'
     implementation 'com.trevorism:datastore-client:4.2.1'
     implementation 'com.google.code.gson:gson:2.15.0'
 
