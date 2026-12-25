@@ -9,9 +9,11 @@ import com.google.iam.v1.SetIamPolicyRequest
 import com.google.protobuf.Duration
 import com.google.pubsub.v1.*
 import com.trevorism.model.EventSubscription
+import groovy.transform.TypeChecked
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
+@TypeChecked
 @jakarta.inject.Singleton
 class PubSubSubscriptionService implements SubscriptionService {
 
