@@ -5,10 +5,12 @@ import com.google.pubsub.v1.ListTopicsRequest
 import com.google.pubsub.v1.ProjectName
 import com.google.pubsub.v1.Topic
 import com.google.pubsub.v1.TopicName
+import groovy.transform.TypeChecked
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
 
+@TypeChecked
 @jakarta.inject.Singleton
 class PubSubTopicService implements TopicService {
 
