@@ -2,6 +2,7 @@ package com.trevorism.controller
 
 import com.trevorism.model.ElevatedTopic
 import com.trevorism.service.TopicElevationService
+import io.micronaut.http.HttpStatus
 import io.micronaut.http.exceptions.HttpStatusException
 import org.junit.jupiter.api.Test
 
@@ -33,8 +34,8 @@ class ElevatedTopicControllerTest {
         try {
             controller.createElevatedTopic(new ElevatedTopic())
             assert false
-        } catch (HttpStatusException ignored) {
-            assert true
+        } catch (HttpStatusException e) {
+            assert HttpStatus.BAD_REQUEST == e.status
         }
     }
 
@@ -54,8 +55,8 @@ class ElevatedTopicControllerTest {
         try {
             controller.deleteElevatedTopic("missing")
             assert false
-        } catch (HttpStatusException ignored) {
-            assert true
+        } catch (HttpStatusException e) {
+            assert HttpStatus.NOT_FOUND == e.status
         }
     }
 

@@ -1,7 +1,6 @@
 package com.trevorism.service
 
 import com.google.api.gax.rpc.AlreadyExistsException
-import com.google.cloud.pubsub.v1.SubscriptionAdminClient
 import com.google.iam.v1.Binding
 import com.google.iam.v1.GetIamPolicyRequest
 import com.google.iam.v1.Policy
@@ -19,14 +18,19 @@ class PubSubSubscriptionService implements SubscriptionService {
 
     public static final GString SUBSCRIPTION_PREFIX = "projects/${EventService.PROJECT_ID}/subscriptions/"
     public static final int MAX_DELIVERY_ATTEMPTS = 5
-    private SubscriptionAdminClient subscriptionAdminClient = SubscriptionAdminClient.create()
     private static final Logger log = LoggerFactory.getLogger(PubSubSubscriptionService.class.name)
+
+    private final SubscriptionAdminGateway subscriptionAdminGateway
+
+    PubSubSubscriptionService(SubscriptionAdminGateway subscriptionAdminGateway) {
+        this.subscriptionAdminGateway = subscriptionAdminGateway
+    }
 
     @Override
     List<EventSubscription> getAllSubscriptions() {
         ListSubscriptionsRequest listSubscriptionsRequest = ListSubscriptionsRequest.newBuilder().setProject(ProjectName.format(EventService.PROJECT_ID)).build()
         List<EventSubscription> subscribers = []
-        for (Subscription subscription : subscriptionAdminClient.listSubscriptions(listSubscriptionsRequest).iterateAll()) {
+        for (Subscription subscription : subscriptionAdminGateway.listSubscriptions(listSubscriptionsRequest)) {
             subscribers << createSubscriber(subscription)
         }
         return subscribers
@@ -34,7 +38,7 @@ class PubSubSubscriptionService implements SubscriptionService {
 
     @Override
     EventSubscription getSubscription(String name) {
-        Subscription subscription = subscriptionAdminClient.getSubscription("$SUBSCRIPTION_PREFIX${name}")
+        Subscription subscription = subscriptionAdminGateway.getSubscription("$SUBSCRIPTION_PREFIX${name}")
         return createSubscriber(subscription)
     }
 
@@ -61,10 +65,10 @@ class PubSubSubscriptionService implements SubscriptionService {
 
         Subscription subscription
         try {
-            subscription = subscriptionAdminClient.createSubscription(subscriptionToCreate)
+            subscription = subscriptionAdminGateway.createSubscription(subscriptionToCreate)
             assignSubscriberRoleToSubscription(subscriptionName.toString())
         } catch (AlreadyExistsException ignored) {
-            subscription = subscriptionAdminClient.getSubscription(subscriptionName.toString())
+            subscription = subscriptionAdminGateway.getSubscription(subscriptionName.toString())
             warnOnPushEndpointDrift(eventSubscription, subscription)
         }
         return createSubscriber(subscription)
@@ -83,7 +87,7 @@ class PubSubSubscriptionService implements SubscriptionService {
                     .setResource(subscriptionName)
                     .build()
 
-            Policy policy = subscriptionAdminClient.getIamPolicy(request)
+            Policy policy = subscriptionAdminGateway.getIamPolicy(request)
             String serviceAccountEmail = "service-381816155418@gcp-sa-pubsub.iam.gserviceaccount.com"
             Binding binding = Binding.newBuilder()
                     .setRole("roles/pubsub.subscriber")
@@ -95,7 +99,7 @@ class PubSubSubscriptionService implements SubscriptionService {
                     .setResource(subscriptionName)
                     .setPolicy(updatedPolicy)
                     .build()
-            subscriptionAdminClient.setIamPolicy(setPolicyRequest)
+            subscriptionAdminGateway.setIamPolicy(setPolicyRequest)
         } catch (Exception e) {
             log.warn("Failed to assign subscriber role to subscription", e)
         }
@@ -104,7 +108,7 @@ class PubSubSubscriptionService implements SubscriptionService {
     @Override
     boolean delete(String name) {
         try {
-            subscriptionAdminClient.deleteSubscription("$SUBSCRIPTION_PREFIX${name}")
+            subscriptionAdminGateway.deleteSubscription("$SUBSCRIPTION_PREFIX${name}")
             return true
         } catch (Exception e) {
             log.warn("Failed to delete subscription: ${name}", e)
